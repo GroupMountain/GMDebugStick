@@ -1,3 +1,6 @@
+#include "Entry.h"
+
+
 #include <gmlib/gm/ui/CustomForm.h>
 #include <gmlib/mc/locale/I18nAPI.h>
 #include <ll/api/base/Containers.h>
@@ -16,13 +19,14 @@
 #include <mc/world/level/BlockSource.h>
 #include <mc/world/level/TrialSpawner.h>
 #include <mc/world/level/block/Block.h>
+#include <mc/world/level/block/BlockChangeContext.h>
 #include <mc/world/level/block/CandleCount.h>
 #include <mc/world/level/block/ComposterBlock.h>
 #include <mc/world/level/block/CoralDirection.h>
 #include <mc/world/level/block/RailDirection.h>
 #include <mc/world/level/block/SculkSensorPhase.h>
+#include <mc/world/level/block/VanillaStates.h>
 #include <mc/world/level/block/WeirdoDirection.h>
-#include <mc/world/level/block/states/vanilla_states/VanillaStates.h>
 #include <mc/world/level/levelgen/structure/SensibleDirections.h>
 #include <modapi/item/CustomItemRegistry.h>
 #include <modapi/item/base/ICustomItem.h>
@@ -58,7 +62,7 @@ public:
 
     InteractionResult _useOn(ItemStack&, Actor& entity, BlockPos pos, uchar, Vec3 const&) const override {
         static ll::DenseMap<Player*, std::shared_ptr<ll::data::CancellableCallback>> mTimer;
-        if (!entity.isPlayer()) return {InteractionResult::Result::Fail};
+        if (!entity.isPlayer()) return {false,false};
         auto& player = static_cast<Player&>(entity);
         if (auto it = mTimer.find(&player); it != mTimer.end() && it->second) {
             it->second->cancel();
@@ -227,7 +231,6 @@ public:
                         handlerFunc(VanillaStates::DisarmedBit());
                         handlerFunc(VanillaStates::DoorHingeBit());
                         handlerFunc(VanillaStates::DragDown());
-                        handlerFunc(VanillaStates::DripstoneThickness());
                         handlerFunc(VanillaStates::EndPortalEyeBit());
                         handlerFunc(VanillaStates::ExplodeBit());
                         handlerFunc(VanillaStates::Extinguished());
@@ -281,6 +284,10 @@ public:
                             VanillaStates::SculkSensorPhase()
                         ));
                         handlerFunc(VanillaStates::SeagrassType());
+
+                        handlerFunc(VanillaStates::ShelfConnectionType());
+                        handlerFunc(VanillaStates::SpeleothemThickness());
+
                         handlerFunc(VanillaStates::Stability());
                         handlerFunc(VanillaStates::StabilityCheckBit());
                         handlerFunc(VanillaStates::StandingRotation());
@@ -325,7 +332,7 @@ public:
                 gmlib::ui::CustomForm form(title);
                 bool showStates = false;
                 for (auto& [state, func] : mStatesHandler) {
-                    if (!block->hasState(*state)) continue;
+                    if (const auto& state2=block->mSerializationId->at("states");!state2.contains(state->mName->mStr)) continue;
                     func(form, *block);
                     showStates = true;
                 }
@@ -333,12 +340,13 @@ public:
                 form.sendTo(player, [](Player& player, auto&, std::optional<ModalFormCancelReason> reason) -> void {
                     if (reason) return;
                     if (auto it = mEditBlocks.find(&player); it != mEditBlocks.end()) {
+                        BlockChangeContext bcc;
                         player.getDimensionBlockSource().setBlock(
                             it->second.first,
                             *it->second.second,
                             static_cast<int>(BlockUpdateFlag::Network),
                             nullptr,
-                            nullptr
+                            bcc
                         );
                         mEditBlocks.erase(it);
                     }
@@ -346,7 +354,7 @@ public:
             },
             std::chrono::milliseconds(50)
         );
-        return {InteractionResult::Result::Swing};
+        return {true,true};
     }
 };
 

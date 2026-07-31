@@ -3,10 +3,10 @@ add_rules("mode.debug", "mode.release")
 add_repositories("liteldev-repo https://github.com/LiteLDev/xmake-repo.git")
 add_repositories("groupmountain-repo https://github.com/GroupMountain/xmake-repo.git")
 
-add_requires("levilamina 1.6.1", {configs = {target_type = "server"}})
-add_requires("levibuildscript 0.5.2")
-add_requires("gmlib 1.6.0")
-add_requires("modapi 0.2.1")
+add_requires("levilamina 26.20.0", {configs = {target_type = "server"}})
+add_requires("levibuildscript")
+add_requires("gmlib 26.20.0")
+add_requires("modapi 26.20.0")
 
 if not has_config("vs_runtime") then
     set_runtimes("MD")
@@ -26,6 +26,21 @@ target("DebugStick")
         "/w44738",
         "/w45204"
     )
+
+    add_cxflags(
+        "-Wno-microsoft-cast",
+        "-Wno-invalid-offsetof",
+        "-Wno-c++2b-extensions",
+        "-Wno-microsoft-include",
+        "-Wno-overloaded-virtual",
+        "-Wno-ignored-qualifiers",
+        "-Wno-missing-field-initializers",
+        "-Wno-potentially-evaluated-expression",
+        "-Wno-pragma-system-header-outside-header",
+        {tools = {"clang_cl"}}
+    )
+    set_toolchains("clang-cl")
+
     add_defines(
         "NOMINMAX",
         "UNICODE",
@@ -38,7 +53,7 @@ target("DebugStick")
     )
     set_exceptions("none")
     set_kind("shared")
-    set_languages("cxx20")
+    set_languages("cxx23")
     set_symbols("debug")
     add_headerfiles("src/**.h")
     add_files("src/**.cpp")
