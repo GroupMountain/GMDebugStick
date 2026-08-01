@@ -3,7 +3,7 @@ add_rules("mode.debug", "mode.release")
 add_repositories("liteldev-repo https://github.com/LiteLDev/xmake-repo.git")
 add_repositories("groupmountain-repo https://github.com/GroupMountain/xmake-repo.git")
 
-add_requires("levilamina 26.20.0", {configs = {target_type = "server"}})
+add_requires("levilamina-lib 26.20.0", {configs = {target_type = "server"}})
 add_requires("levibuildscript")
 add_requires("gmlib 26.20.0")
 add_requires("modapi 26.20.0")
@@ -47,7 +47,7 @@ target("DebugStick")
         "_HAS_CXX23=1"
     )
     add_packages(
-        "levilamina",
+        "levilamina-lib",
         "gmlib",
         "modapi"
     )
