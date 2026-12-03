@@ -8,7 +8,8 @@
         "description": "Register for a debug stick item",
         "tags": [
             "platform:levilamina",
-            "type:mod"
+            "type:mod",
+            "utility"
         ],
         "avatar_url": "https://i.mcmod.cn/item/icon/128x128/10/103544.png"
     },
